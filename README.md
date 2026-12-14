@@ -11,8 +11,8 @@
    - `00_original` 元画像
    - `01_gray` グレースケール
    - `02_blur` ガウスぼかし(**無効化中** `ProcessConfig.use_gaussian_blur = False`)
-   - `03_closing` クロージング
-   - `04_canny` Canny でエッジ取得(2値)
+   - `03_canny` Canny でエッジ取得(2値)
+   - `04_closing` エッジ画像にクロージング(途切れたエッジをつなぐ)
    - 輪郭抽出は**無効化中**(`ProcessConfig.use_contours = False`)。代わりに全エッジ点を使う
    - `05_minarearect` 全エッジを覆う最小の長方形(minAreaRect)を赤で描画
    - `06_rotated` 長辺が水平になるよう回転
@@ -27,7 +27,7 @@ app/
   service/           サービス層。main.py や将来の GUI(route など)から呼ばれる中継
                      hardware / process を直接触らせない。画面や入力方法に依存しない
   hardware/camera/   interface.py(抽象)/ real.py(VideoCapture)/ stub.py(画像フォルダ)
-  process/           画像処理(preprocess.py: グレー・ぼかし・クロージング・Canny、
+  process/           画像処理(preprocess.py: グレー・ぼかし・Canny・クロージング、
                      rotation.py: minAreaRect・角度・回転)
   utils/             画像の読み書き(日本語パス対策)
 asset/stub/          スタブカメラ用の画像
