@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+output/
+# サンプル画像は tools/make_sample.py で再生成できるため管理しない
+samples/
