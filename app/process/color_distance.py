@@ -21,6 +21,10 @@ def to_lab(img: np.ndarray) -> np.ndarray:
 def border_color(lab: np.ndarray, border_px: int) -> np.ndarray:
     """画像の外周 border_px 幅の画素の中央値を背景色とする(部品が画像の端に触れていない前提)。"""
     b = border_px
+    h, w = lab.shape[:2]
+    if b < 1 or 2 * b >= min(h, w):
+        # b=0 だと lab[-0:] が画像全体になり、外周ではなく全体の中央値になってしまう
+        raise ValueError(f"border_px は 1 以上・画像の短辺の半分未満にしてください: {b}")
     ring = np.concatenate([lab[:b].reshape(-1, 3), lab[-b:].reshape(-1, 3),
                            lab[b:-b, :b].reshape(-1, 3), lab[b:-b, -b:].reshape(-1, 3)])
     return np.median(ring, axis=0).astype(np.float32)
