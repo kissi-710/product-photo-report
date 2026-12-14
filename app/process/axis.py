@@ -71,7 +71,11 @@ def hough_angle(edges: np.ndarray, threshold: int, min_length: int, max_gap: int
 
 
 def rect_at_angle(points: np.ndarray, angle: float) -> RotatedRect:
-    """角度を angle に固定して点群を囲む長方形(長辺が angle の向き)。中心はその長方形の中心。"""
+    """角度を angle に固定して点群を囲む長方形。中心はその長方形の中心。
+
+    幅が angle の向きの長さ、高さがそれと直交する向きの長さ。angle の向きが短い方になることもあり、
+    そのときも rotation.long_side_angle は長い方の辺の向きを返す(angle と 90 度違う値になる)。
+    """
     p = points.reshape(-1, 2).astype(np.float64)
     t = math.radians(angle)
     c, s = math.cos(t), math.sin(t)

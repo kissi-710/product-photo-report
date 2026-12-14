@@ -27,12 +27,12 @@ class CaptureService:
         return self._camera.read()
 
     def capture(self) -> np.ndarray:
-        """1枚撮影して保持する。"""
+        """1枚撮影して保持する。戻り値は保持した画像のコピー(呼び出し側が描き込んでも保持分は変わらない)。"""
         img = self._camera.read().copy()
         self._images.append(img)
         if isinstance(self._camera, StubCamera):
             self._camera.next()
-        return img
+        return img.copy()
 
     @property
     def count(self) -> int:

@@ -57,12 +57,20 @@ def draw_rect(img: np.ndarray, rect: RotatedRect) -> np.ndarray:
 
 
 def rotate(img: np.ndarray, angle: float, center: tuple[float, float]) -> np.ndarray:
-    """center 中心に angle 度回転する。はみ出さないようキャンバスを広げ、余白は端の画素で埋める。"""
+    """center 中心に angle 度回転する。center は出力画像の中心に来る。
+
+    元画像の四隅が全部入るようキャンバスを広げ、余白は端の画素で埋める。
+    center が画像の中心から外れていても欠けないよう、キャンバスの大きさは
+    回転後の四隅と center との距離から決める(画像の中心で回す前提の式だと片側が切れる)。
+    """
     h, w = img.shape[:2]
     m = cv2.getRotationMatrix2D(center, angle, 1.0)
-    cos, sin = abs(m[0, 0]), abs(m[0, 1])
-    new_w = int(h * sin + w * cos + 0.5)
-    new_h = int(h * cos + w * sin + 0.5)
+    corners = np.array([[0, 0, 1], [w, 0, 1], [0, h, 1], [w, h, 1]], np.float64)
+    moved = corners @ m.T                       # 回転後の四隅(center は動かない)
+    half_w = float(np.max(np.abs(moved[:, 0] - center[0])))
+    half_h = float(np.max(np.abs(moved[:, 1] - center[1])))
+    new_w = int(math.ceil(2 * half_w - 1e-6))
+    new_h = int(math.ceil(2 * half_h - 1e-6))
     m[0, 2] += new_w / 2 - center[0]
     m[1, 2] += new_h / 2 - center[1]
     return cv2.warpAffine(img, m, (new_w, new_h), borderMode=cv2.BORDER_REPLICATE)
