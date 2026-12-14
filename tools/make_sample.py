@@ -1,6 +1,6 @@
 """カメラ無しで確認するためのサンプル画像を作る(青背景に傾いた物体)。
 
-使い方: python tools/make_sample.py [出力フォルダ(既定: samples)]
+使い方: python tools/make_sample.py [出力フォルダ(既定: asset/stub)]
 """
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def make_sample(angle: float, w: int, h: int, size=(640, 480), seed=0) -> np.nda
 
 
 def main() -> None:
-    out = Path(sys.argv[1] if len(sys.argv) > 1 else "samples")
+    out = Path(sys.argv[1] if len(sys.argv) > 1 else "asset/stub")
     out.mkdir(parents=True, exist_ok=True)
     for i, (name, angle, w, h) in enumerate(SAMPLES):
         img = make_sample(angle, w, h, seed=i)
