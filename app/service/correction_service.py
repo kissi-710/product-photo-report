@@ -148,7 +148,8 @@ class CorrectionService:
             edges = region if cfg.method == "canny" else axis.outline_image(img.shape, points)
             angle, lines = axis.hough_angle(edges, cfg.hough_threshold, cfg.hough_min_length,
                                             cfg.hough_max_gap, cfg.hough_window_deg)
-            self._debug(name, "05_hough", axis.draw_lines(img, lines))
+            if self._save_debug:
+                self._debug(name, "05_hough", axis.draw_lines(img, lines))
         else:
             raise ValueError(f"未知の angle_method: {cfg.angle_method!r}(minarearect / pca / hough)")
         if angle is None:
@@ -176,7 +177,8 @@ class CorrectionService:
         if points is not None:
             rect = self._rect(name, img, points, region)
             angle = rotation.long_side_angle(rect)
-            self._debug(name, "05_minarearect", rotation.draw_rect(img, rect))
+            if self._save_debug:
+                self._debug(name, "05_minarearect", rotation.draw_rect(img, rect))
             result = rotation.rotate(img, angle, rect[0])
             self._debug(name, "06_rotated", result)
 

@@ -51,7 +51,7 @@ def hough_angle(edges: np.ndarray, threshold: int, min_length: int, max_gap: int
     """
     lines = cv2.HoughLinesP(edges, 1, math.pi / 180, threshold,
                             minLineLength=min_length, maxLineGap=max_gap)
-    if lines is None:
+    if lines is None or len(lines) == 0:  # 版によっては空の配列が返る
         return None, None
     seg = lines.reshape(-1, 4).astype(np.float64)
     dx, dy = seg[:, 2] - seg[:, 0], seg[:, 3] - seg[:, 1]
@@ -64,6 +64,8 @@ def hough_angle(edges: np.ndarray, threshold: int, min_length: int, max_gap: int
     peak = float(np.argmax(smooth))
     diff = (ang - peak + 90.0) % 180.0 - 90.0              # ピークからの差 -90〜90
     near = np.abs(diff) <= window_deg
+    if not near.any():
+        return None, None
     a = peak + float(np.sum(diff[near] * length[near]) / np.sum(length[near]))
     return _wrap90(a), lines.reshape(-1, 4)
 
