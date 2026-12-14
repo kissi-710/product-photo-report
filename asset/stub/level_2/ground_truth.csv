@@ -11,3 +11,8 @@ e09_mixed_a+0.png,0.0,328.5,242.5,blue_reflect rim lint_touch dust_touch washout
 e10_mixed_a+90.png,90.0,345.0,320.5,blue_reflect rim lint_touch dust_touch cut vignette washout highlight bloom blur noise jpeg,全部入り・90度・下端で切れる
 e11_mixed_a+45.png,45.0,324.0,242.5,blue_reflect rim lint_touch wall reflection vignette washout highlight bloom blur noise jpeg,全部入り・45度・壁の写り込み
 e12_mixed_a-0.5.png,-0.5,318.5,238.5,blue_reflect rim dust_touch lint_touch shadow reflection vignette highlight bloom depth_blur noise jpeg,全部入り・-0.5度・濃い影と映り込み
+e13_sheen_apart_a+20.png,20.0,321.0,236.2,sheen_apart,部品から離れた背景に青白い反射(縁がややはっきり)
+e14_sheen_touch_a-70.png,-70.0,322.5,242.8,sheen_touch rim,部品に接して青白い反射が沿っている(縁が背景と溶ける)
+e15_sheen_large_a+0.png,0.0,311.5,238.0,sheen_large rim,部品より大きい青白い反射の上に部品が載っている
+e16_sheen_stripes_a+90.png,90.0,327.5,232.0,sheen_stripes,蛍光灯のような青白い反射の筋が画面を横切る(部品と交差)
+e17_sheen_mixed_a+45.png,45.0,328.0,243.0,sheen_large sheen_touch rim highlight bloom noise jpeg blur,全部入り・45度(広い反射+接した反射+縁の溶け込み+白飛び+ノイズ)

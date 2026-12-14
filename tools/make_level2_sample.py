@@ -9,6 +9,7 @@ level_1(tools/make_difficult_sample.py)の部品の形と描き方をそのま�
 - 照明のムラ(白っぽく飛んだ背景)とケラレ(四隅が暗い)
 - ピントずれ+ノイズ+白飛び+JPEG 圧縮の重ね合わせ
 - 境界になりやすい角度(0・±0.5・45・±89.5・90 度など)
+- 青背景の一部が青白く反射する(彩度が落ちて白に近い面): 部品から離れている/接している/部品より広い/筋状
 
 正解の角度の決め方は level_1 と同じ(画像座標・時計回りが正・-90 < 角度 <= 90)。
 ground_truth.csv には角度に加えて、画像内に写っている部品の形の minAreaRect の中心(center_x, center_y)も残す。
@@ -43,6 +44,9 @@ class Case2(base.Case):
     wall: str = ""                  # 撮影ボックスの壁が写り込む辺("top"/"bottom"/"left"/"right")
     noise: float = 3.0              # センサノイズ(σ、0〜255 の単位)
     jpeg: int = 0                   # JPEG 圧縮の品質(0 なら圧縮しない)
+    # 背景の青白い反射(楕円)。(長さ方向の位置, 太さ方向の位置, 長半径, 短半径, 傾き[度], 強さ 0〜1, 縁のぼけ 0〜1)
+    # 位置は部品の中心からの px で、部品の向きに沿って測る。傾きは画像に対する角度(画像座標)。
+    sheens: tuple = ()
 
 
 CASES = [
@@ -78,12 +82,45 @@ CASES = [
           rim=(0.9, 1.0), blue_reflect=0.8, specks_touch=5, lint_touch=1, shadow=0.7, shadow_offset=(40, 35),
           reflection=0.4, vignette=0.6, light=2.4, spec_pos=0.7, bloom=0.6, depth_blur=4.0, noise=8, jpeg=55,
           effects=["blue_reflect", "rim", "dust_touch", "lint_touch", "shadow", "reflection", "vignette", "highlight", "bloom", "depth_blur", "noise", "jpeg"]),
+    Case2("e13_sheen_apart", 20, "部品から離れた背景に青白い反射(縁がややはっきり)",
+          sheens=((40, -150, 120, 45, 15, 0.85, 0.25),), effects=["sheen_apart"]),
+    Case2("e14_sheen_touch", -70, "部品に接して青白い反射が沿っている(縁が背景と溶ける)",
+          rim=(0.9, 0.9), sheens=((30, 58, 170, 32, -70, 0.9, 0.35),), effects=["sheen_touch", "rim"]),
+    Case2("e15_sheen_large", 0, "部品より大きい青白い反射の上に部品が載っている",
+          rim=(1.0, 1.0), light=1.6, sheens=((-20, 15, 300, 130, 8, 0.9, 0.5),), effects=["sheen_large", "rim"]),
+    Case2("e16_sheen_stripes", 90, "蛍光灯のような青白い反射の筋が画面を横切る(部品と交差)",
+          sheens=((-60, -40, 520, 22, 35, 0.8, 0.4), (90, 60, 520, 16, 35, 0.7, 0.4)),
+          effects=["sheen_stripes"]),
+    Case2("e17_sheen_mixed", 45, "全部入り・45度(広い反射+接した反射+縁の溶け込み+白飛び+ノイズ)",
+          rim=(1.0, 1.0), light=2.4, spec_pos=-0.75, bloom=0.5, noise=7, jpeg=60, blur=1.2,
+          sheens=((0, 20, 260, 110, 30, 0.8, 0.5), (-120, -70, 90, 26, 45, 0.9, 0.3)),
+          effects=["sheen_large", "sheen_touch", "rim", "highlight", "bloom", "noise", "jpeg", "blur"]),
 ]
 
 
 def smoothstep(x: np.ndarray) -> np.ndarray:
     x = np.clip(x, 0, 1)
     return x * x * (3 - 2 * x)
+
+
+def add_sheens(bg: np.ndarray, cx: float, cy: float, case: Case2) -> np.ndarray:
+    """背景の一部を青白く(彩度を落として白に近く)する。bg はスーパーサンプリング後の 0〜1 の float。"""
+    if not case.sheens:
+        return bg
+    ys, xs = np.mgrid[0:H * SS, 0:W * SS].astype(np.float32) / SS
+    t = math.radians(case.angle)
+    sheen_color = np.array([1.0, 0.96, 0.90], np.float32)  # BGR で少し青みのある白
+    for along, across, a, b, rot, strength, soft in case.sheens:
+        px = cx + along * math.cos(t) - across * math.sin(t)
+        py = cy + along * math.sin(t) + across * math.cos(t)
+        r = math.radians(rot)
+        dx, dy = xs - px, ys - py
+        p = (dx * math.cos(r) + dy * math.sin(r)) / a
+        q = (-dx * math.sin(r) + dy * math.cos(r)) / b
+        d = np.sqrt(p * p + q * q)
+        alpha = strength * smoothstep((1 - d) / max(soft, 1e-3))
+        bg = bg * (1 - alpha[..., None]) + sheen_color * alpha[..., None]
+    return bg
 
 
 def blue_reflection(col: np.ndarray, u: np.ndarray, v: np.ndarray, bg: np.ndarray, case: Case2) -> np.ndarray:
@@ -151,6 +188,7 @@ def make_image(case: Case2, seed: int) -> tuple[np.ndarray, np.ndarray]:
         ys, xs = np.mgrid[0:H * SS, 0:W * SS].astype(np.float32) / SS
         g = np.exp(-(((xs - W * 0.3) / 150) ** 2 + ((ys - H * 0.3) / 110) ** 2))
         bg = bg + (case.washout * g)[..., None] * (1.05 - bg)
+    bg = add_sheens(bg, cx, cy, case)
     t = math.radians(case.angle)
     normal = np.array([-math.sin(t), math.cos(t)])
 

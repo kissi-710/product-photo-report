@@ -33,7 +33,7 @@ app/
 asset/stub/          スタブカメラ用の画像(難易度別)
   level_0/           簡単なサンプル4枚(動作確認用)
   level_1/           難しい合成画像14枚+正解 ground_truth.csv
-  level_2/           もっと難しい合成画像12枚+正解 ground_truth.csv
+  level_2/           もっと難しい合成画像17枚+正解 ground_truth.csv
 export/              出力先(実行ごとに <日時>/ を作る。git 管理外)
 tools/make_sample.py スタブ用のサンプル画像(青背景の合成画像)を asset/stub/level_0/ に作る
 tools/make_difficult_sample.py  level_1 の画像を作る
