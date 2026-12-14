@@ -45,11 +45,12 @@ class CorrectionService:
             gray = preprocess.gaussian_blur(gray, cfg.gaussian_ksize)
             self._debug(name, "02_blur", gray)
 
-        closed = preprocess.closing(gray, cfg.closing_ksize)
-        self._debug(name, "03_closing", closed)
+        edges = preprocess.canny(gray, cfg.canny_threshold1, cfg.canny_threshold2)
+        self._debug(name, "03_canny", edges)
 
-        edges = preprocess.canny(closed, cfg.canny_threshold1, cfg.canny_threshold2)
-        self._debug(name, "04_canny", edges)
+        # エッジ画像にクロージングをかけ、途切れたエッジをつなぐ
+        edges = preprocess.closing(edges, cfg.closing_ksize)
+        self._debug(name, "04_closing", edges)
 
         if cfg.use_contours:
             points = rotation.largest_contour_points(edges)
