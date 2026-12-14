@@ -1,0 +1,18 @@
+﻿file,angle_deg,center_x,center_y,effects,description
+e01_blue_reflect_a+0.png,0.0,322.5,242.0,blue_reflect rim,部品の下半分に青背景が映り込み、色も明るさも背景とほぼ同じ
+e02_blue_reflect_a+90.png,90.0,329.5,240.0,blue_reflect rim,青の映り込み・縦向き(保護管側が背景に溶ける)
+e03_cut_frame_a+45.png,45.0,499.3,351.2,cut,先端が画像の端で切れる
+e04_box_wall_a-89.5.png,-89.5,324.9,190.5,wall cut,撮影ボックスの壁(明るい灰色)が上端に写り、部品の後ろ側が画像の外へ出る
+e05_lint_touch_a-45.png,-45.0,320.3,244.8,lint_touch dust_touch,糸くず3本とホコリ6個が部品に接している
+e06_uneven_light_a+0.5.png,0.5,327.5,235.8,washout vignette,照明ムラで背景の一部が白っぽく飛び、四隅が暗い(ケラレ)
+e07_blur_noise_clip_a+89.5.png,89.5,325.5,237.5,blur noise highlight bloom jpeg,ピントずれ+強いノイズ+白飛び+JPEG 圧縮
+e08_dark_shadow_a+30.png,30.0,315.0,239.4,shadow,濃い影が先端の先まで斜めに長く伸びる
+e09_mixed_a+0.png,0.0,328.5,242.5,blue_reflect rim lint_touch dust_touch washout vignette highlight bloom noise jpeg shadow,全部入り・0度(青の映り込み・糸くず・ムラ・ケラレ・白飛び・ノイズ)
+e10_mixed_a+90.png,90.0,345.0,320.5,blue_reflect rim lint_touch dust_touch cut vignette washout highlight bloom blur noise jpeg,全部入り・90度・下端で切れる
+e11_mixed_a+45.png,45.0,324.0,242.5,blue_reflect rim lint_touch wall reflection vignette washout highlight bloom blur noise jpeg,全部入り・45度・壁の写り込み
+e12_mixed_a-0.5.png,-0.5,318.5,238.5,blue_reflect rim dust_touch lint_touch shadow reflection vignette highlight bloom depth_blur noise jpeg,全部入り・-0.5度・濃い影と映り込み
+e13_sheen_apart_a+20.png,20.0,321.0,236.2,sheen_apart,部品から離れた背景に青白い反射(縁がややはっきり)
+e14_sheen_touch_a-70.png,-70.0,322.5,242.8,sheen_touch rim,部品に接して青白い反射が沿っている(縁が背景と溶ける)
+e15_sheen_large_a+0.png,0.0,311.5,238.0,sheen_large rim,部品より大きい青白い反射の上に部品が載っている
+e16_sheen_stripes_a+90.png,90.0,327.5,232.0,sheen_stripes,蛍光灯のような青白い反射の筋が画面を横切る(部品と交差)
+e17_sheen_mixed_a+45.png,45.0,328.0,243.0,sheen_large sheen_touch rim highlight bloom noise jpeg blur,全部入り・45度(広い反射+接した反射+縁の溶け込み+白飛び+ノイズ)

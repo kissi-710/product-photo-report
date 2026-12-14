@@ -37,9 +37,15 @@ app/
   process/           画像処理(preprocess.py: グレー・ぼかし・Canny・クロージング、
                      rotation.py: minAreaRect・角度・回転)
   utils/             画像の読み書き(日本語パス対策)
-asset/stub/          スタブカメラ用の画像
+asset/stub/          スタブカメラ用の画像(難易度別)
+  level_0/           簡単なサンプル4枚(動作確認用)
+  level_1/           難しい合成画像14枚+正解 ground_truth.csv
+  level_2/           もっと難しい合成画像17枚+正解 ground_truth.csv
 export/              出力先(実行ごとに <日時>/ を作る。git 管理外)
-tools/make_sample.py スタブ用のサンプル画像(青背景の合成画像)を asset/stub/ に作る
+tools/make_sample.py スタブ用のサンプル画像(青背景の合成画像)を asset/stub/level_0/ に作る
+tools/make_difficult_sample.py  level_1 の画像を作る
+tools/make_level2_sample.py     level_2 の画像を作る
+tools/eval_angle.py  正解との角度誤差を測る(既定 level_1。フォルダ指定で level_2 も)
 ```
 
 ## セットアップ(Windows)
@@ -57,8 +63,8 @@ rem 実機カメラで撮影して加工(カメラ0番、2枚)
 .venv\Scripts\python -m app.main --camera 0 --shots 2
 
 rem カメラ無しで確認する
-.venv\Scripts\python -m app.main --stub --shots 2                (asset/stub の画像をスタブカメラとして撮影)
-.venv\Scripts\python -m app.main --images asset\stub\*.png        (画像を直接加工)
+.venv\Scripts\python -m app.main --stub --shots 2                (asset/stub/level_0 の画像をスタブカメラとして撮影。--stub asset/stub/level_2 なども可)
+.venv\Scripts\python -m app.main --images asset\stub\level_1\*.png (画像を直接加工)
 .venv\Scripts\python tools\make_sample.py                         (サンプル画像を作り直す)
 
 rem 方式の評価(難しい画像14枚)

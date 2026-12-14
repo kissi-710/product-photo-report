@@ -3,9 +3,9 @@
 使い方(作業フォルダで実行):
   カメラで撮影して加工:            python -m app.main --camera 0 --shots 2
   スタブカメラ(画像フォルダ)で撮影: python -m app.main --stub --shots 2
-  画像ファイルを直接加工:          python -m app.main --images asset/stub/*.png
-  色で切り出す方式で加工:          python -m app.main --images asset/stub/*.png --method hsv
-  角度の求め方も変える:            python -m app.main --images asset/stub/*.png --method lab --angle pca
+  画像ファイルを直接加工:          python -m app.main --images asset/stub/level_1/*.png
+  色で切り出す方式で加工:          python -m app.main --images asset/stub/level_1/*.png --method hsv
+  角度の求め方も変える:            python -m app.main --images asset/stub/level_1/*.png --method lab --angle pca
   背景画像との差で切り出す:        python -m app.main --images ... --method bgdiff --background 背景.png
 """
 from __future__ import annotations

@@ -9,7 +9,7 @@ from pathlib import Path
 class CameraConfig:
     index: int = 0              # VideoCapture に渡すカメラ番号
     use_stub: bool = False      # True ならカメラの代わりにスタブ(画像ファイル)を使う
-    stub_dir: Path = Path("asset/stub")  # スタブが読む画像フォルダ
+    stub_dir: Path = Path("asset/stub/level_0")  # スタブが読む画像フォルダ(難易度別: level_0〜2)
 
 
 @dataclass

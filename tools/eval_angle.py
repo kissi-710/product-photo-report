@@ -1,13 +1,15 @@
 """補正処理(CorrectionService)で画像フォルダの角度と長方形の中心を検出し、正解との誤差を表にする。
 
-使い方: python tools/eval_angle.py [画像フォルダ(既定: asset/stub/difficult)] [--method canny|hsv|lab|bgdiff]
+使い方: python tools/eval_angle.py [画像フォルダ(既定: asset/stub/level_1。level_2 なら asset/stub/level_2)]
+       [--method canny|hsv|lab|bgdiff]
        [--angle minarearect|pca|hough] [--blur]
 
 - フォルダ内の ground_truth.csv(file, angle_deg)を正解の角度として使う。
-- 正解の中心は tools/make_difficult_sample.py で同じ乱数シードから部品の形(マスク)を作り直し、
-  その minAreaRect の中心とする(asset/stub/difficult の画像のときだけ。他のフォルダでは中心の誤差は出さない)。
+- 正解の中心は、ground_truth.csv に center_x, center_y があればそれを使う(level_2)。
+  無ければ tools/make_difficult_sample.py で同じ乱数シードから部品の形(マスク)を作り直し、
+  その minAreaRect の中心とする(asset/stub/level_1 のときだけ。他のフォルダでは中心の誤差は出さない)。
 - 検出は app の設定(ProcessConfig の既定値)で行う。--method、--angle、--blur(canny 方式のガウスぼかしを有効にする)だけ切り替えられる。処理は変更しない。
-- --method bgdiff の背景画像は tools/make_background_ref.py で作り直したもの(asset/stub/difficult のときだけ使える)。
+- --method bgdiff の背景画像は tools/make_background_ref.py で作り直したもの(asset/stub/level_1 と level_2 のときだけ使える)。
 - 結果は export/eval/<日時>/ に保存する(各段階のデバッグ PNG、result.csv、一覧画像 overview.png)。
 """
 from __future__ import annotations
@@ -70,7 +72,12 @@ def evaluate(folder: Path, service: CorrectionService,
     """
     with open(folder / "ground_truth.csv", encoding="utf-8-sig") as f:
         truth = list(csv.DictReader(f))
-    centers = true_centers() if folder.resolve() == (ROOT / "asset/stub/difficult").resolve() else {}
+    if truth and truth[0].get("center_x"):
+        centers = {t["file"]: (float(t["center_x"]), float(t["center_y"])) for t in truth}
+    elif folder.resolve() == (ROOT / "asset/stub/level_1").resolve():
+        centers = true_centers()
+    else:
+        centers = {}
 
     rows = []
     for t in truth:
@@ -125,7 +132,7 @@ def print_table(rows: list[dict]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="角度と中心の誤差を測る")
-    parser.add_argument("folder", nargs="?", default="asset/stub/difficult")
+    parser.add_argument("folder", nargs="?", default="asset/stub/level_1")
     parser.add_argument("--method", choices=["canny", "hsv", "lab", "bgdiff"], default=AppConfig().process.method)
     parser.add_argument("--angle", choices=["minarearect", "pca", "hough"], default=AppConfig().process.angle_method)
     parser.add_argument("--blur", action="store_true", help="canny 方式でガウスぼかしを有効にする")
@@ -141,7 +148,7 @@ def main() -> None:
     backgrounds = None
     if args.method == "bgdiff":
         from make_background_ref import background_images  # tools/ にある
-        backgrounds = background_images()
+        backgrounds = background_images(Path(args.folder).name)
     rows = evaluate(Path(args.folder), service, backgrounds)
     write_csv(service.run_dir / "result.csv", rows)
 
