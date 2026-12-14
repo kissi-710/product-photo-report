@@ -1,4 +1,42 @@
 # product-photo-report
 
-製品(部品)をUSBカメラで撮影し、画像の自動補正を行う練習用の作業フォルダです。
-補正した画像から PowerPoint(pptx)レポートを自動作成するところまでを実習します。
+製品(部品)を USB カメラで撮影し、画像の自動補正と pptx レポートの自動作成を練習する実習。
+
+## 現在の実装範囲
+
+撮影 → 回転補正まで(トリミング・リサイズ・pptx 作成は未実装)。
+
+1. 撮影フェーズ(`src/capture.py`): `VideoCapture` でカメラ映像をウィンドウに表示し続け、スペースキーで撮影。指定回数撮影したら加工フェーズへ。ESC で中断。
+2. 加工フェーズ(`src/process.py`): 各段階を `output/<日時>/debug/` に PNG で保存する。
+   - `00_original` 元画像
+   - `01_gray` グレースケール
+   - `02_blur` ガウスぼかし(**無効化中** `USE_GAUSSIAN_BLUR = False`)
+   - `03_closing` クロージング
+   - `04_canny` Canny でエッジ取得(2値)
+   - 輪郭抽出は**無効化中**(`USE_CONTOURS = False`)。代わりに全エッジ点を使う
+   - `05_minarearect` 全エッジを覆う最小の長方形(minAreaRect)を赤で描画
+   - `06_rotated` 長辺が水平になるよう回転
+   - 回転後の画像は `output/<日時>/<名前>_rotated.png` にも保存
+
+## セットアップ(Windows)
+
+```bat
+setup.bat
+```
+
+作業フォルダ内に `.venv` を作り、`requirements.txt`(OpenCV)を入れる。
+
+## 実行
+
+```bat
+rem カメラで撮影して加工(カメラ0番、2枚)
+.venv\Scripts\python src\main.py --camera 0 --shots 2
+
+rem カメラ無しで、画像ファイルを加工
+.venv\Scripts\python tools\make_sample.py
+.venv\Scripts\python src\main.py --images samples\*.png
+```
+
+## 外部ライブラリ
+
+- OpenCV(`opencv-python`): カメラ取得と画像処理を標準ライブラリだけで実装するのは現実的でないため使用。numpy は OpenCV の依存として入る。

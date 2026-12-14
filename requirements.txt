@@ -1,0 +1,3 @@
+# OpenCV: カメラ取得(VideoCapture)・画像処理(Canny, minAreaRect, 回転)を標準ライブラリだけで書くのは現実的でないため使用する。
+# numpy は OpenCV の依存として一緒に入る(画像配列の操作にも使う)。
+opencv-python
