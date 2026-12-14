@@ -38,14 +38,15 @@ app/
     preprocess.py            グレー化・ぼかし・Canny・クロージング
     rotation.py              点群抽出・minAreaRect・角度・回転
   utils/image_io.py          画像の読み書き(日本語パス対策)
-asset/stub/                  スタブ用画像(簡単なサンプル4枚)
-asset/stub/difficult/        難しいテスト画像14枚+正解 ground_truth.csv
+asset/stub/level_0/          スタブ用画像(簡単なサンプル4枚、動作確認用)
+asset/stub/level_1/          難しいテスト画像14枚+正解 ground_truth.csv
+asset/stub/level_2/          もっと難しいテスト画像12枚+正解 ground_truth.csv(中心座標つき)
 tools/                       サンプル画像生成・角度評価ツール
 export/                      出力先(git 管理外)
 docs/                        要件・仕様書・元実装の記録
 ```
 
-- 【ユーザー】`src/` は使わず、すべて `app/` の下に置く。出力は `export/`、スタブ画像は `asset/stub/`。
+- 【ユーザー】`src/` は使わず、すべて `app/` の下に置く。出力は `export/`、スタブ画像は `asset/stub/`(【ユーザー】難易度別に `level_0` 〜 `level_2` のフォルダに分ける)。
 
 ## 3. 層の責務と依存の向き
 
@@ -77,7 +78,7 @@ app/main.py ──▶ service ──▶ hardware(camera)
 `CameraInterface`(ABC): `open()` / `read() -> BGR画像` / `close()`、`with` 文に対応。
 
 - `RealCamera(index)`: `cv2.VideoCapture(index)`。解像度・フォーカス・露出などは設定していない(カメラの既定値のまま)。
-- `StubCamera(image_dir)`: `open()` でフォルダ直下の `.png/.jpg/.jpeg/.bmp` を名前順に全部読む(サブフォルダは読まない。よって `asset/stub/` を指定しても `difficult/` は入らない)。`read()` は同じ画像を返し続け、`next()` で次へ(最後の次は先頭に戻る)。
+- `StubCamera(image_dir)`: `open()` でフォルダ直下の `.png/.jpg/.jpeg/.bmp` を名前順に全部読む(サブフォルダは読まない。難易度ごとに `asset/stub/level_N` を指定する)。`read()` は同じ画像を返し続け、`next()` で次へ(最後の次は先頭に戻る)。
 
 ### 4.2 service
 
@@ -123,7 +124,7 @@ app/main.py ──▶ service ──▶ hardware(camera)
 | `AppConfig.shots` | 2 | 撮影回数 |
 | `CameraConfig.index` | 0 | カメラ番号 |
 | `CameraConfig.use_stub` | False | スタブカメラを使うか |
-| `CameraConfig.stub_dir` | `asset/stub` | スタブの画像フォルダ |
+| `CameraConfig.stub_dir` | `asset/stub/level_0` | スタブの画像フォルダ |
 | `ProcessConfig.use_gaussian_blur` | False | ぼかし(無効化中) |
 | `ProcessConfig.use_contours` | False | 輪郭抽出(無効化中) |
 | `ProcessConfig.gaussian_ksize` | (5, 5) | ぼかしのカーネル |
@@ -153,9 +154,9 @@ export/eval/<日時>/             tools/eval_angle.py の出力(debug/、result.
 ```bat
 setup.bat                                                   rem .venv を作り requirements.txt を入れる
 .venv\Scripts\python -m app.main --camera 0 --shots 2       rem 実機カメラ。SPACE で撮影、ESC で中断
-.venv\Scripts\python -m app.main --stub --shots 2           rem スタブカメラ(asset/stub)。--stub <フォルダ> も可
-.venv\Scripts\python -m app.main --images asset\stub\*.png  rem 画像を直接加工(ワイルドカードは glob で展開)
-.venv\Scripts\python tools\eval_angle.py                    rem 難しい画像で角度誤差を評価
+.venv\Scripts\python -m app.main --stub --shots 2           rem スタブカメラ(asset/stub/level_0)。--stub asset\stub\level_2 なども可
+.venv\Scripts\python -m app.main --images asset\stub\level_1\*.png  rem 画像を直接加工(ワイルドカードは glob で展開)
+.venv\Scripts\python tools\eval_angle.py                    rem 難しい画像(level_1)で角度誤差を評価。フォルダ指定で level_2 も
 ```
 
 自動テスト(pytest など)は無い。動作確認は上のコマンドと debug PNG、評価ツールで行う。
@@ -164,12 +165,13 @@ setup.bat                                                   rem .venv を作り 
 
 | 場所 | 作るツール | 用途 |
 |---|---|---|
-| `asset/stub/sample_tilt_*.png`(4枚) | `tools/make_sample.py` | 青背景に灰色の長方形。**動作確認用のみ** |
-| `asset/stub/difficult/d01〜d14_*.png` | `tools/make_difficult_sample.py` | 排気センサのノズル風の細長い金属部品。縁の溶け込み・白飛び・ボケ・影・映り込み・背景の反射・ホコリを再現。正解角度は `ground_truth.csv` とファイル名末尾(`_a+35` など) |
+| `asset/stub/level_0/sample_tilt_*.png`(4枚) | `tools/make_sample.py` | 青背景に灰色の長方形。**動作確認用のみ** |
+| `asset/stub/level_1/d01〜d14_*.png` | `tools/make_difficult_sample.py` | 排気センサのノズル風の細長い金属部品。縁の溶け込み・白飛び・ボケ・影・映り込み・背景の反射・ホコリを再現。正解角度は `ground_truth.csv` とファイル名末尾(`_a+35` など) |
+| `asset/stub/level_2/e01〜e12_*.png` | `tools/make_level2_sample.py` | level_1 と同じ部品で、さらに: 部品に青背景が大きく映り込み色も明るさも背景と同じになる、画像の端で切れる、撮影ボックスの壁が写る、ホコリ・糸くずが部品に接する、照明ムラ(白っぽく飛ぶ)とケラレ、ピントずれ+ノイズ+白飛び+JPEG 圧縮、境界の角度(0・±0.5・45・±89.5・90度)。`ground_truth.csv` に正解角度と、写っている部品の形の minAreaRect の中心(`center_x`, `center_y`)がある |
 
-- 【ユーザー】簡単なサンプル(`asset/stub` 直下)の加工結果は実写と比べてきれいすぎ、動作確認にしかならない。**精度の評価には `asset/stub/difficult/` か実写を使うこと。**
+- 【ユーザー】簡単なサンプル(`asset/stub/level_0`)の加工結果は実写と比べてきれいすぎ、動作確認にしかならない。**精度の評価には `asset/stub/level_1/`・`level_2/` か実写を使うこと。**
 - 【ユーザー】実際の撮影条件: ライトが強く反射光が多い。輪郭の一部が背景と輝度差が無くなる。部品は排気センサのノズルのような細長い形状。
-- 【推測】difficult 画像も合成なので、実写の難しさを正しく再現できているとは限らない。実写での確認が最終的な判断基準。
+- 【推測】level_1・level_2 の画像も合成なので、実写の難しさを正しく再現できているとは限らない。実写での確認が最終的な判断基準。
 - `tools/eval_angle.py [フォルダ]`: app の既定設定のまま `CorrectionService` で全画像を処理し、正解との誤差(180度の違いは同じとみなす)を表示。処理自体は変更しない。
 
 ### 参考: dev(5b34dc2)での評価結果
@@ -194,6 +196,28 @@ setup.bat                                                   rem .venv を作り 
 | d14_mixed | -55.0 | -55.08 | -0.08 |
 
 簡単なサンプル4枚は誤差 0.1度未満(動作確認として正常)。
+
+### 参考: level_2 での3方式の評価(2026-12-14)
+
+dev(caf8e82)の画像で、`feature/compare-3way`(3d62af4)の3方式を作業用の Linux 環境で動かした結果。角度の誤差[度]と、括弧内は正解の中心(写っている部品の形の minAreaRect の中心)とのずれ[px]。
+
+| 画像 | 正解 | 今のフロー | ぼかしあり | HSV |
+|---|---:|---:|---:|---:|
+| e01 青の映り込み | 0 | -3.08 (4) | -3.43 (5) | 0.00 (0) |
+| e02 青の映り込み・縦 | +90 | +0.29 (4) | 0.00 (0) | 0.00 (0) |
+| e03 画像の端で切れる | +45 | 0.00 (0) | 0.00 (1) | 0.00 (1) |
+| **e04 ボックスの壁+端で切れる** | -89.5 | **+88.62** (3) | **+88.63** (3) | **+89.50** (28) |
+| e05 糸くず・ホコリが接する | -45 | -3.69 (61) | -3.69 (47) | +0.54 (5) |
+| e06 照明ムラ・ケラレ | +0.5 | +0.31 (0) | +0.31 (0) | -0.50 (62) |
+| **e07 ボケ+ノイズ+白飛び+JPEG** | +89.5 | **+37.49** (38) | +0.50 (11) | +0.50 (8) |
+| e08 濃く長い影 | +30 | +0.07 (0) | -4.17 (2) | +2.47 (33) |
+| e09 全部入り | 0 | +1.72 (35) | -3.82 (15) | 0.00 (5) |
+| e10 全部入り・下端で切れる | +90 | 0.00 (7) | 0.00 (8) | 0.00 (5) |
+| **e11 全部入り・壁あり** | +45 | **+44.12** (52) | **+44.12** (52) | **+45.00** (284) |
+| e12 全部入り | -0.5 | -5.34 (21) | -5.11 (6) | +1.61 (28) |
+
+- 撮影ボックスの壁が写ると、3方式とも壁の縁(または壁の塊)を部品と取り違えて大きく外れる(e04, e11)。
+- HSV は角度に強いが、照明ムラ・影・映り込みで中心が数十 px ずれることがある(e06, e08, e12)。
 
 ## 10. 既知の問題
 
@@ -227,5 +251,5 @@ setup.bat                                                   rem .venv を作り 
 ## 12. 変更するときの注意
 
 - git 運用は `CLAUDE.md` に従う(`dev` が作業ブランチ、新機能・方式比較・リファクタはブランチを切ってまず `dev` にマージ、`main` と push はユーザーの指示があるときだけ)。
-- 処理を変えたら `tools/eval_angle.py` で difficult 画像の誤差を比べ、結果をコミットメッセージや docs に残す。
+- 処理を変えたら `tools/eval_angle.py` で level_1・level_2 の画像の誤差を比べ、結果をコミットメッセージや docs に残す。
 - 実装を変えたらこの仕様書も更新する(特に 1章の表、5〜7章、10章)。
