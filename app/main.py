@@ -4,6 +4,7 @@
   カメラで撮影して加工:            python -m app.main --camera 0 --shots 2
   スタブカメラ(画像フォルダ)で撮影: python -m app.main --stub --shots 2
   画像ファイルを直接加工:          python -m app.main --images asset/stub/*.png
+  色で切り出す方式で加工:          python -m app.main --images asset/stub/*.png --method hsv
 """
 from __future__ import annotations
 
@@ -56,9 +57,12 @@ def main() -> None:
     src.add_argument("--images", nargs="+", help="直接加工する画像ファイル")
     parser.add_argument("--shots", type=int, default=AppConfig.shots, help="撮影回数")
     parser.add_argument("--out", type=Path, help="出力フォルダ(既定: export)")
+    parser.add_argument("--method", choices=["canny", "hsv"], default=AppConfig().process.method,
+                        help="部品の探し方(canny: 明るさのエッジ / hsv: 色で青以外を切り出す)")
     args = parser.parse_args()
 
     config = AppConfig(shots=args.shots)
+    config.process.method = args.method
     if args.out:
         config.output.root = args.out
     if args.camera is not None:

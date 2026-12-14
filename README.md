@@ -17,6 +17,13 @@
    - `05_minarearect` 全エッジを覆う最小の長方形(minAreaRect)を赤で描画
    - `06_rotated` 長辺が水平になるよう回転
    - 回転後の画像は `export/<日時>/<名前>_rotated.png` にも保存
+3. 部品の探し方は `ProcessConfig.method`(または `--method`)で切り替える。上の 01〜04 は `canny`(既定・従来方式)のもの。
+   `hsv`(色で切り出す方式、比較検証中)の途中画像は次のとおり。
+   - `01_blur` カラーのままガウスぼかし(`hsv_use_blur`)
+   - `02_notblue` HSV で背景の青ではない部分を 255 にしたマスク
+   - `03_morph` オープニング(点ノイズ除去)→クロージング(穴埋め)
+   - `04_largest` いちばん大きい塊だけを残す(ホコリ等を無視)
+   - `05_minarearect` / `06_rotated` は canny と同じ
 
 ## フォルダ構成
 
@@ -53,6 +60,11 @@ rem カメラ無しで確認する
 .venv\Scripts\python -m app.main --stub --shots 2                (asset/stub の画像をスタブカメラとして撮影)
 .venv\Scripts\python -m app.main --images asset\stub\*.png        (画像を直接加工)
 .venv\Scripts\python tools\make_sample.py                         (サンプル画像を作り直す)
+
+rem 方式の評価(難しい画像14枚)
+.venv\Scripts\python -m app.main --images asset\stub\*.png --method hsv   (色で切り出す方式で加工)
+.venv\Scripts\python tools\eval_angle.py --method hsv                     (角度誤差と中心のずれを表で出す)
+.venv\Scripts\python tools\compare_methods.py                             (両方式を並べた HTML を export\compare\<日時>\index.html に出す)
 ```
 
 ## 外部ライブラリ

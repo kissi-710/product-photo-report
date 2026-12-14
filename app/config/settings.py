@@ -14,12 +14,25 @@ class CameraConfig:
 
 @dataclass
 class ProcessConfig:
+    # 部品の探し方: "canny"(明るさの差でエッジを取り、全エッジを長方形で囲む。従来方式)
+    #               "hsv"  (色で背景の青以外を切り出し、いちばん大きい塊を長方形で囲む)
+    method: str = "canny"
+
+    # --- canny 方式 ---
     use_gaussian_blur: bool = False   # ガウスぼかし: 実装済みだが無効化中
     use_contours: bool = False        # 輪郭抽出: 上手くいかず無効化中(全エッジ点を使う)
     gaussian_ksize: tuple[int, int] = (5, 5)
     closing_ksize: tuple[int, int] = (5, 5)
     canny_threshold1: int = 50
     canny_threshold2: int = 150
+
+    # --- hsv 方式(値はすべて推測値。合成画像の背景 H≒105, S≒204 から決めた) ---
+    hsv_use_blur: bool = True                       # 色の判定前にカラー画像をぼかす
+    hsv_blur_ksize: tuple[int, int] = (5, 5)
+    hsv_bg_lower: tuple[int, int, int] = (90, 80, 40)    # 背景の青とみなす HSV の下限(H は 0〜179)
+    hsv_bg_upper: tuple[int, int, int] = (130, 255, 255)  # 背景の青とみなす HSV の上限
+    hsv_open_ksize: tuple[int, int] = (5, 5)        # 小さな点ノイズを消す
+    hsv_close_ksize: tuple[int, int] = (7, 7)       # 部品内の穴・切れ目を埋める
 
 
 @dataclass
