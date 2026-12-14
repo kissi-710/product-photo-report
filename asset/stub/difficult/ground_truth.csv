@@ -1,0 +1,15 @@
+﻿file,angle_deg,effects,description
+d01_clean_a+20.png,20.0,clean,比較用(素直な画像)
+d02_rim_one_side_a+0.png,0.0,rim,片側の輪郭が背景と同じ明るさ(金属の縁に青背景が映り込む)
+d03_rim_both_a+90.png,90.0,rim,両側の輪郭が背景と同じ明るさ・縦向き
+d04_highlight_clip_a+35.png,35.0,highlight bloom,強いハイライトが白飛びし輪郭まで広がって途切れる
+d05_rim_and_highlight_a-1.png,-1.0,rim highlight bloom,片側は背景に溶け、反対側は白飛びで輪郭が途切れる
+d06_defocus_a-60.png,-60.0,blur,全体がピンボケで境界がぼやける
+d07_depth_blur_a+89.png,89.0,depth_blur rim,先端側だけボケる(被写界深度)・ほぼ縦
+d08_shadow_a-15.png,-15.0,shadow,影が背景側に長く伸びる
+d09_reflection_a+1.png,1.0,reflection,背景(床)に部品が映り込む
+d10_glare_a+60.png,60.0,glare highlight,部品の横の背景にライトの反射(明るいもや)が出る
+d11_dust_a+45.png,45.0,dust,背景にホコリ・糸くずがある
+d12_mixed_a-88.png,-88.0,rim highlight bloom blur shadow reflection glare,全部入り(縁の溶け込み・白飛び・影・映り込み・ボケ)・ほぼ縦
+d13_mixed_a+2.png,2.0,rim highlight bloom depth_blur shadow reflection glare dust,全部入り・ほぼ水平
+d14_mixed_a-55.png,-55.0,rim highlight bloom blur shadow reflection,全部入り・斜め
