@@ -64,7 +64,7 @@ rem カメラ無しで確認する
 rem 方式の評価(難しい画像14枚)
 .venv\Scripts\python -m app.main --images asset\stub\*.png --method hsv   (色で切り出す方式で加工)
 .venv\Scripts\python tools\eval_angle.py --method hsv                     (角度誤差と中心のずれを表で出す)
-.venv\Scripts\python tools\compare_methods.py                             (両方式を並べた HTML を export\compare\<日時>\index.html に出す)
+.venv\Scripts\python tools\compare_methods.py                             (3方式(今のフロー・ぼかし有効・HSV)を並べた HTML を export\compare\<日時>\index.html に出す)
 ```
 
 ## 外部ライブラリ
