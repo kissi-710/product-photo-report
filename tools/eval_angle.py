@@ -1,6 +1,6 @@
 """今の補正処理(CorrectionService)で画像フォルダの角度を検出し、正解との誤差を表にする。
 
-使い方: python tools/eval_angle.py [画像フォルダ(既定: asset/stub/difficult)]
+使い方: python tools/eval_angle.py [画像フォルダ(既定: asset/stub/level_1)。level_2 なら asset/stub/level_2]
 
 - フォルダ内の ground_truth.csv(file, angle_deg)を正解として使う。
 - 検出は app の設定(ProcessConfig の既定値)そのままで行う。処理は変更しない。
@@ -34,7 +34,7 @@ def angle_error(detected: float, truth: float) -> float:
 
 
 def main() -> None:
-    folder = Path(sys.argv[1] if len(sys.argv) > 1 else "asset/stub/difficult")
+    folder = Path(sys.argv[1] if len(sys.argv) > 1 else "asset/stub/level_1")
     with open(folder / "ground_truth.csv", encoding="utf-8-sig") as f:
         truth = list(csv.DictReader(f))
 

@@ -1,6 +1,6 @@
 """角度検出が難しいスタブ画像を作る(排気センサのノズル風の細長い金属部品・青背景・強いライト)。
 
-使い方: python tools/make_difficult_sample.py [出力フォルダ(既定: asset/stub/difficult)]
+使い方: python tools/make_difficult_sample.py [出力フォルダ(既定: asset/stub/level_1)]
 
 - 画像は 640x480、背景は tools/make_sample.py と同じ青。
 - 正解の角度は「部品の長軸が水平から何度傾いているか」。画像座標(y 下向き)で測り、
@@ -265,7 +265,7 @@ def file_name(case: Case) -> str:
 
 
 def main() -> None:
-    out = Path(sys.argv[1] if len(sys.argv) > 1 else "asset/stub/difficult")
+    out = Path(sys.argv[1] if len(sys.argv) > 1 else "asset/stub/level_1")
     out.mkdir(parents=True, exist_ok=True)
     rows = []
     for i, case in enumerate(CASES):

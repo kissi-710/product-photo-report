@@ -3,7 +3,7 @@
 使い方(作業フォルダで実行):
   カメラで撮影して加工:            python -m app.main --camera 0 --shots 2
   スタブカメラ(画像フォルダ)で撮影: python -m app.main --stub --shots 2
-  画像ファイルを直接加工:          python -m app.main --images asset/stub/*.png
+  画像ファイルを直接加工:          python -m app.main --images asset/stub/level_1/*.png
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def main() -> None:
     src = parser.add_mutually_exclusive_group(required=True)
     src.add_argument("--camera", type=int, help="カメラ番号(実機カメラで撮影)")
     src.add_argument("--stub", type=Path, nargs="?", const=AppConfig().camera.stub_dir,
-                     help="スタブカメラで撮影(カメラ無しで撮影の流れを確認)。画像フォルダ省略時は asset/stub")
+                     help="スタブカメラで撮影(カメラ無しで撮影の流れを確認)。画像フォルダ省略時は asset/stub/level_0")
     src.add_argument("--images", nargs="+", help="直接加工する画像ファイル")
     parser.add_argument("--shots", type=int, default=AppConfig.shots, help="撮影回数")
     parser.add_argument("--out", type=Path, help="出力フォルダ(既定: export)")

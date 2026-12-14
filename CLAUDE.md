@@ -54,4 +54,4 @@
 - `config`: 設定値。
 - `hardware` / `service` / `process` / `config` などはすべて `app/` の下に置く(`src/` は使わない)。
 - 出力先は `export/`(デバッグ用 PNG もここ。git 管理外)。
-- スタブ用の画像は `asset/stub/` に置く。
+- スタブ用の画像は `asset/stub/` に置き、難易度別に `level_0`(動作確認用)/ `level_1`(難しい)/ `level_2`(もっと難しい)に分ける。
