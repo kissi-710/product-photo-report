@@ -5,6 +5,8 @@
   スタブカメラ(画像フォルダ)で撮影: python -m app.main --stub --shots 2
   画像ファイルを直接加工:          python -m app.main --images asset/stub/*.png
   色で切り出す方式で加工:          python -m app.main --images asset/stub/*.png --method hsv
+  角度の求め方も変える:            python -m app.main --images asset/stub/*.png --method lab --angle pca
+  背景画像との差で切り出す:        python -m app.main --images ... --method bgdiff --background 背景.png
 """
 from __future__ import annotations
 
@@ -57,12 +59,22 @@ def main() -> None:
     src.add_argument("--images", nargs="+", help="直接加工する画像ファイル")
     parser.add_argument("--shots", type=int, default=AppConfig.shots, help="撮影回数")
     parser.add_argument("--out", type=Path, help="出力フォルダ(既定: export)")
-    parser.add_argument("--method", choices=["canny", "hsv"], default=AppConfig().process.method,
-                        help="部品の探し方(canny: 明るさのエッジ / hsv: 色で青以外を切り出す)")
+    parser.add_argument("--method", choices=["canny", "hsv", "lab", "bgdiff"],
+                        default=AppConfig().process.method,
+                        help="部品の探し方(canny: 明るさのエッジ / hsv: 色で青以外 / "
+                             "lab: 外周の背景色からの色の差 / bgdiff: 背景画像との色の差)")
+    parser.add_argument("--angle", choices=["minarearect", "pca", "hough"],
+                        default=AppConfig().process.angle_method,
+                        help="角度の求め方(minarearect: 最小の長方形 / pca: 主軸 / hough: 直線の多数決)")
+    parser.add_argument("--background", type=Path,
+                        help="bgdiff 方式で使う背景画像(部品を置く前に同じ条件で撮ったもの)")
     args = parser.parse_args()
 
     config = AppConfig(shots=args.shots)
     config.process.method = args.method
+    config.process.angle_method = args.angle
+    if args.background:
+        config.process.bgdiff_image = args.background
     if args.out:
         config.output.root = args.out
     if args.camera is not None:

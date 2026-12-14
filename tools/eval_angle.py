@@ -1,11 +1,13 @@
 """補正処理(CorrectionService)で画像フォルダの角度と長方形の中心を検出し、正解との誤差を表にする。
 
-使い方: python tools/eval_angle.py [画像フォルダ(既定: asset/stub/difficult)] [--method canny|hsv] [--blur]
+使い方: python tools/eval_angle.py [画像フォルダ(既定: asset/stub/difficult)] [--method canny|hsv|lab|bgdiff]
+       [--angle minarearect|pca|hough] [--blur]
 
 - フォルダ内の ground_truth.csv(file, angle_deg)を正解の角度として使う。
 - 正解の中心は tools/make_difficult_sample.py で同じ乱数シードから部品の形(マスク)を作り直し、
   その minAreaRect の中心とする(asset/stub/difficult の画像のときだけ。他のフォルダでは中心の誤差は出さない)。
-- 検出は app の設定(ProcessConfig の既定値)で行う。--method と --blur(canny 方式のガウスぼかしを有効にする)だけ切り替えられる。処理は変更しない。
+- 検出は app の設定(ProcessConfig の既定値)で行う。--method、--angle、--blur(canny 方式のガウスぼかしを有効にする)だけ切り替えられる。処理は変更しない。
+- --method bgdiff の背景画像は tools/make_background_ref.py で作り直したもの(asset/stub/difficult のときだけ使える)。
 - 結果は export/eval/<日時>/ に保存する(各段階のデバッグ PNG、result.csv、一覧画像 overview.png)。
 """
 from __future__ import annotations
@@ -15,6 +17,7 @@ import csv
 import math
 import sys
 from pathlib import Path
+from typing import Callable
 
 import cv2
 import numpy as np
@@ -57,8 +60,14 @@ def true_centers() -> dict[str, tuple[float, float]]:
     return centers
 
 
-def evaluate(folder: Path, service: CorrectionService) -> list[dict]:
-    """フォルダの全画像を処理し、1枚ずつ誤差をまとめた dict のリストを返す。"""
+def evaluate(folder: Path, service: CorrectionService,
+             backgrounds: dict[str, np.ndarray] | None = None,
+             transform: Callable[[np.ndarray], np.ndarray] | None = None) -> list[dict]:
+    """フォルダの全画像を処理し、1枚ずつ誤差をまとめた dict のリストを返す。
+
+    backgrounds: ファイル名 → 背景画像(bgdiff 方式用。処理の前に service.set_background する)
+    transform  : 処理の前に画像(と背景画像)にかける変換(露出・色の変化を試す用。形は変えないこと)
+    """
     with open(folder / "ground_truth.csv", encoding="utf-8-sig") as f:
         truth = list(csv.DictReader(f))
     centers = true_centers() if folder.resolve() == (ROOT / "asset/stub/difficult").resolve() else {}
@@ -66,7 +75,13 @@ def evaluate(folder: Path, service: CorrectionService) -> list[dict]:
     rows = []
     for t in truth:
         path = folder / t["file"]
-        res = service.correct(path.stem, read_image(path))
+        img = read_image(path)
+        if backgrounds is not None:
+            bg = backgrounds[t["file"]]
+            service.set_background(transform(bg) if transform else bg)
+        if transform is not None:
+            img = transform(img)
+        res = service.correct(path.stem, img)
         gt = float(t["angle_deg"])
         err = None if res.angle is None else angle_error(res.angle, gt)
         c_err = None
@@ -111,17 +126,23 @@ def print_table(rows: list[dict]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="角度と中心の誤差を測る")
     parser.add_argument("folder", nargs="?", default="asset/stub/difficult")
-    parser.add_argument("--method", choices=["canny", "hsv"], default=AppConfig().process.method)
+    parser.add_argument("--method", choices=["canny", "hsv", "lab", "bgdiff"], default=AppConfig().process.method)
+    parser.add_argument("--angle", choices=["minarearect", "pca", "hough"], default=AppConfig().process.angle_method)
     parser.add_argument("--blur", action="store_true", help="canny 方式でガウスぼかしを有効にする")
     args = parser.parse_args()
 
     config = AppConfig()
     config.process.method = args.method
+    config.process.angle_method = args.angle
     if args.blur:
         config.process.use_gaussian_blur = True
     config.output.root = config.output.root / "eval"
     service = create_correction_service(config, new_run_dir(config))
-    rows = evaluate(Path(args.folder), service)
+    backgrounds = None
+    if args.method == "bgdiff":
+        from make_background_ref import background_images  # tools/ にある
+        backgrounds = background_images()
+    rows = evaluate(Path(args.folder), service, backgrounds)
     write_csv(service.run_dir / "result.csv", rows)
 
     # 一覧画像: minAreaRect を描いたデバッグ画像(無ければ元画像)
@@ -140,7 +161,7 @@ def main() -> None:
     sheet = np.vstack([np.hstack(tiles[i:i + cols]) for i in range(0, len(tiles), cols)])
     write_png(service.run_dir / "overview.png", sheet)
 
-    print(f"方式: {args.method}" + (" + ガウスぼかし" if args.blur and args.method == "canny" else ""))
+    print(f"方式: {args.method} / 角度: {args.angle}" + (" + ガウスぼかし" if args.blur and args.method == "canny" else ""))
     print_table(rows)
     print(f"\n保存先: {service.run_dir}")
 
